@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Deteksi Kebiasaan Mencontek</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .pulse-red {
+            animation: pulse-red 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg border-b-4 border-blue-600">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Anti-Cheating System</h1>
+                        <p class="text-xs text-gray-500">Real-time Monitoring & Detection</p>
+                    </div>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="showPage('home')" id="btn-home" class="flex items-center space-x-2 px-4 py-2 rounded-lg transition bg-blue-600 text-white shadow-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                        </svg>
+                        <span class="font-semibold">Home</span>
+                    </button>
+                    <button onclick="showPage('monitoring')" id="btn-monitoring" class="flex items-center space-x-2 px-4 py-2 rounded-lg transition text-gray-600 hover:bg-gray-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <span class="font-semibold">Monitoring</span>
+                    </button>
+                    <button onclick="showPage('history')" id="btn-history" class="flex items-center space-x-2 px-4 py-2 rounded-lg transition text-gray-600 hover:bg-gray-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="font-semibold">History</span>
+                    </button>
+                    <button onclick="showPage('settings')" id="btn-settings" class="flex items-center space-x-2 px-4 py-2 rounded-lg transition text-gray-600 hover:bg-gray-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="font-semibold">Settings</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Home Page -->
+        <div id="page-home" class="page-content">
+            <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-8 rounded-2xl shadow-xl mb-6">
+                <h1 class="text-3xl font-bold mb-2">Sistem Deteksi Kebiasaan Mencontek</h1>
+                <p class="text-blue-100">Monitoring real-time dengan analisis gerak kepala menggunakan Machine Learning</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <svg class="text-blue-600 w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <span id="stat-total" class="text-3xl font-bold text-gray-800">0</span>
+                    </div>
+                    <h3 class="text-gray-600 font-semibold">Total Deteksi</h3>
+                    <p class="text-sm text-gray-500 mt-1">Kejadian mencurigakan</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-yellow-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <svg class="text-yellow-600 w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        <span id="stat-severity" class="text-3xl font-bold text-gray-800">0</span>
+                    </div>
+                    <h3 class="text-gray-600 font-semibold">Rata-rata Severity</h3>
+                    <p class="text-sm text-gray-500 mt-1">Tingkat keparahan</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-green-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <svg class="text-green-600 w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span id="stat-duration" class="text-3xl font-bold text-gray-800">0:00</span>
+                    </div>
+                    <h3 class="text-gray-600 font-semibold">Durasi Sesi</h3>
+                    <p class="text-sm text-gray-500 mt-1">Waktu monitoring</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Fitur Sistem</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-start space-x-3 p-4 bg-blue-50 rounded-lg">
+                        <svg class="text-blue-600 w-6 h-6 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Real-time Streaming</h4>
+                            <p class="text-sm text-gray-600">Monitoring langsung menggunakan kamera dengan MediaPipe</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-4 bg-green-50 rounded-lg">
+                        <svg class="text-green-600 w-6 h-6 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Deteksi Pose Kepala</h4>
+                            <p class="text-sm text-gray-600">Analisis pitch, yaw, dan roll dengan Computer Vision</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-4 bg-yellow-50 rounded-lg">
+                        <svg class="text-yellow-600 w-6 h-6 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Alert System</h4>
+                            <p class="text-sm text-gray-600">Notifikasi real-time perilaku mencurigakan</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-4 bg-purple-50 rounded-lg">
+                        <svg class="text-purple-600 w-6 h-6 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Machine Learning</h4>
+                            <p class="text-sm text-gray-600">Klasifikasi aktivitas dengan Python & OpenCV</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monitoring Page -->
+        <div id="page-monitoring" class="page-content hidden">
+            <div class="bg-white p-6 rounded-xl shadow-lg mb-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Real-time Monitoring</h2>
+                    <div class="flex space-x-3">
+                        <button id="btn-start" onclick="startMonitoring()" class="flex items-center space-x-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition shadow-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Mulai Monitoring</span>
+                        </button>
+                        <button id="btn-stop" onclick="stopMonitoring()" class="hidden flex items-center space-x-2 bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition shadow-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                            </svg>
+                            <span>Stop Monitoring</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Video Feed -->
+                    <div class="lg:col-span-2">
+                        <div class="video-container" style="aspect-ratio: 4/3;">
+                            <video id="video" autoplay playsinline class="hidden"></video>
+                            <canvas id="canvas" class="hidden"></canvas>
+                            <div id="video-placeholder" class="absolute inset-0 flex items-center justify-center bg-gray-900">
+                                <div class="text-center text-gray-400">
+                                    <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                    <p class="text-lg">Klik "Mulai Monitoring" untuk memulai</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Status Badges -->
+                            <div id="status-badges" class="hidden">
+                                <div class="absolute top-4 left-4 bg-red-600 text-white px-4 py-2 rounded-full flex items-center space-x-2 pulse-red">
+                                    <div class="w-3 h-3 bg-white rounded-full"></div>
+                                    <span class="font-semibold">LIVE</span>
+                                </div>
+                                <div id="face-badge" class="hidden absolute top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-full flex items-center space-x-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span class="font-semibold">Wajah Terdeteksi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Panel -->
+                    <div class="space-y-4">
+                        <!-- Head Pose -->
+                        <div class="bg-blue-50 p-4 rounded-xl border-2 border-blue-200">
+                            <h3 class="font-bold text-gray-800 mb-3 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                                Posisi Kepala
+                            </h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-gray-600">Yaw (Kiri/Kanan)</span>
+                                        <span id="yaw-value" class="font-bold text-green-600">0.0°</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div id="yaw-bar" class="bg-green-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-gray-600">Pitch (Atas/Bawah)</span>
+                                        <span id="pitch-value" class="font-bold text-green-600">0.0°</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div id="pitch-bar" class="bg-green-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-gray-600">Roll (Miring)</span>
+                                        <span id="roll-value" class="font-bold text-blue-600">0.0°</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div id="roll-bar" class="bg-blue-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alert Box -->
+                        <div id="alert-box" class="hidden bg-red-50 border-2 border-red-300 p-4 rounded-xl">
+                            <div class="flex items-start space-x-3">
+                                <svg class="text-red-600 w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-bold text-red-800 mb-1">Perilaku Mencurigakan!</h4>
+                                    <p id="alert-text" class="text-sm text-red-700"></p>
+                                    <p id="alert-severity" class="text-xs text-red-600 mt-2"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Info -->
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-gray-800 mb-2">Status Monitoring</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Status:</span>
+                                    <span id="status-text" class="font-bold text-gray-400">Tidak Aktif</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Deteksi Wajah:</span>
+                                    <span id="face-status" class="font-bold text-gray-400">Tidak Ada</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Total Event:</span>
+                                    <span id="event-count" class="font-bold text-blue-600">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="page-history" class="page-content hidden">
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Riwayat Deteksi</h2>
+                    <button onclick="loadHistory()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+                
+                <div id="history-list"></div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="page-settings" class="page-content hidden">
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Pengaturan Sistem</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-3">Threshold Deteksi</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Yaw Threshold (Menoleh) - <span id="yaw-threshold">25</span>°
+                                </label>
+                                <input type="range" min="10" max="45" value="25" class="w-full" onchange="document.getElementById('yaw-threshold').textContent = this.value">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Pitch Threshold (Menunduk) - <span id="pitch-threshold">20</span>
+                                    <invoke name="artifacts">
+<parameter name="command">update</parameter>
+<parameter name="id">cheating_detection_html</parameter>
+<parameter name="old_str">                                    Pitch Threshold (Menunduk) - <span id="pitch-threshold">20</span></parameter>
+<parameter name="new_str">                                    Pitch Threshold (Menunduk) - <span id="pitch-threshold">20</span>°
+                                </label>
+                                <input type="range" min="10" max="40" value="20" class="w-full" onchange="document.getElementById('pitch-threshold').textContent = this.value">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Durasi Minimal (detik) - <span id="duration-threshold">2</span>s
+                                </label>
+                                <input type="range" min="1" max="10" value="2" class="w-full" onchange="document.getElementById('duration-threshold').textContent = this.value">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                    <h3 class="font-bold text-gray-800 mb-3">Notifikasi</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" checked class="w-5 h-5">
+                            <span class="text-gray-700">Aktifkan alert suara</span>
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" checked class="w-5 h-5">
+                            <span class="text-gray-700">Tampilkan notifikasi pop-up</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition shadow-lg w-full font-semibold">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let video, canvas, ctx;
+    let isMonitoring = false;
+    let stream = null;
+    let processInterval = null;
+    let statsInterval = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        video = document.getElementById('video');
+        canvas = document.getElementById('canvas');
+        ctx = canvas.getContext('2d');
+        loadStatistics();
+    });
+
+    // Navigation
+    function showPage(page) {
+        document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('page-' + page).classList.remove('hidden');
+        
+        document.querySelectorAll('nav button').forEach(btn => {
+            btn.classList.remove('bg-blue-600', 'text-white', 'shadow-lg');
+            btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+        });
+        
+        document.getElementById('btn-' + page).classList.remove('text-gray-600', 'hover:bg-gray-100');
+        document.getElementById('btn-' + page).classList.add('bg-blue-600', 'text-white', 'shadow-lg');
+        
+        if (page === 'history') {
+            loadHistory();
+        }
+    }
+
+    // Start Monitoring
+    async function startMonitoring() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { width: 640, height: 480 } 
+            });
+            
+            video.srcObject = stream;
+            video.classList.remove('hidden');
+            document.getElementById('video-placeholder').classList.add('hidden');
+            document.getElementById('status-badges').classList.remove('hidden');
+            
+            document.getElementById('btn-start').classList.add('hidden');
+            document.getElementById('btn-stop').classList.remove('hidden');
+            document.getElementById('status-text').textContent = 'Aktif';
+            document.getElementById('status-text').classList.remove('text-gray-400');
+            document.getElementById('status-text').classList.add('text-green-600');
+            
+            isMonitoring = true;
+            
+            // Start session di backend
+            await fetch('/api/start-session', { method: 'POST' });
+            
+            // Start processing
+            processInterval = setInterval(processFrame, 500);
+            statsInterval = setInterval(loadStatistics, 2000);
+            
+        } catch (err) {
+            alert('Tidak dapat mengakses kamera: ' + err.message);
+        }
+    }
+
+    // Stop Monitoring
+    async function stopMonitoring() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+        
+        video.classList.add('hidden');
+        document.getElementById('video-placeholder').classList.remove('hidden');
+        document.getElementById('status-badges').classList.add('hidden');
+        document.getElementById('face-badge').classList.add('hidden');
+        document.getElementById('alert-box').classList.add('hidden');
+        
+        document.getElementById('btn-stop').classList.add('hidden');
+        document.getElementById('btn-start').classList.remove('hidden');
+        document.getElementById('status-text').textContent = 'Tidak Aktif';
+        document.getElementById('status-text').classList.remove('text-green-600');
+        document.getElementById('status-text').classList.add('text-gray-400');
+        
+        isMonitoring = false;
+        clearInterval(processInterval);
+        clearInterval(statsInterval);
+        
+        await fetch('/api/stop-session', { method: 'POST' });
+    }
+
+    // Process Frame
+    async function processFrame() {
+        if (!isMonitoring) return;
+        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        
+        const frameData = canvas.toDataURL('image/jpeg', 0.8);
+        
+        try {
+            const response = await fetch('/api/process-frame', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ frame: frameData })
+            });
+            
+            const data = await response.json();
+            
+            // Update face detection status
+            if (data.face_detected) {
+                document.getElementById('face-badge').classList.remove('hidden');
+                document.getElementById('face-status').textContent = 'Terdeteksi';
+                document.getElementById('face-status').classList.remove('text-gray-400');
+                document.getElementById('face-status').classList.add('text-green-600');
+                
+                // Update head pose
+                if (data.head_pose) {
+                    updateHeadPose(data.head_pose);
+                }
+            } else {
+                document.getElementById('face-badge').classList.add('hidden');
+                document.getElementById('face-status').textContent = 'Tidak Ada';
+                document.getElementById('face-status').classList.remove('text-green-600');
+                document.getElementById('face-status').classList.add('text-gray-400');
+            }
+            
+            // Show alert if suspicious
+            if (data.suspicious_event) {
+                showAlert(data.suspicious_event);
+            }
+            
+        } catch (err) {
+            console.error('Error processing frame:', err);
+        }
+    }
+
+    // Update Head Pose
+    function updateHeadPose(pose) {
+        const yaw = Math.abs(pose.yaw);
+        const pitch = Math.abs(pose.pitch);
+        const roll = Math.abs(pose.roll);
+        
+        // Update Yaw
+        document.getElementById('yaw-value').textContent = pose.yaw.toFixed(1) + '°';
+        document.getElementById('yaw-bar').style.width = Math.min(yaw / 60 * 100, 100) + '%';
+        if (yaw > 25) {
+            document.getElementById('yaw-value').className = 'font-bold text-red-600';
+            document.getElementById('yaw-bar').className = 'bg-red-600 h-2 rounded-full transition-all';
+        } else {
+            document.getElementById('yaw-value').className = 'font-bold text-green-600';
+            document.getElementById('yaw-bar').className = 'bg-green-600 h-2 rounded-full transition-all';
+        }
+        
+        // Update Pitch
+        document.getElementById('pitch-value').textContent = pose.pitch.toFixed(1) + '°';
+        document.getElementById('pitch-bar').style.width = Math.min(pitch / 40 * 100, 100) + '%';
+        if (pitch > 20) {
+            document.getElementById('pitch-value').className = 'font-bold text-red-600';
+            document.getElementById('pitch-bar').className = 'bg-red-600 h-2 rounded-full transition-all';
+        } else {
+            document.getElementById('pitch-value').className = 'font-bold text-green-600';
+            document.getElementById('pitch-bar').className = 'bg-green-600 h-2 rounded-full transition-all';
+        }
+        
+        // Update Roll
+        document.getElementById('roll-value').textContent = pose.roll.toFixed(1) + '°';
+        document.getElementById('roll-bar').style.width = Math.min(roll / 30 * 100, 100) + '%';
+    }
+
+    // Show Alert
+    function showAlert(event) {
+        const alertBox = document.getElementById('alert-box');
+        document.getElementById('alert-text').textContent = event.reason;
+        document.getElementById('alert-severity').textContent = 'Severity: ' + event.severity + '/100';
+        alertBox.classList.remove('hidden');
+        
+        setTimeout(() => {
+            alertBox.classList.add('hidden');
+        }, 3000);
+        
+        loadStatistics();
+    }
+
+    // Load Statistics
+    async function loadStatistics() {
+        try {
+            const response = await fetch('/api/get-statistics');
+            const data = await response.json();
+            
+            document.getElementById('stat-total').textContent = data.total_events;
+            document.getElementById('stat-severity').textContent = data.average_severity.toFixed(0);
+            document.getElementById('event-count').textContent = data.total_events;
+            
+            const minutes = Math.floor(data.session_duration / 60);
+            const seconds = Math.floor(data.session_duration % 60);
+            document.getElementById('stat-duration').textContent = minutes + ':' + seconds.toString().padStart(2, '0');
+            
+        } catch (err) {
+            console.error('Error loading statistics:', err);
+        }
+    }
+
+    // Load History
+    async function loadHistory() {
+        try {
+            const response = await fetch('/api/get-history');
+            const data = await response.json();
+            
+            const historyList = document.getElementById('history-list');
+            
+            if (data.events.length === 0) {
+                historyList.innerHTML = `
+                    <div class="text-center py-12 text-gray-400">
+                        <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="text-lg">Belum ada riwayat deteksi</p>
+                        <p class="text-sm">Mulai monitoring untuk melihat data</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="space-y-3">';
+            data.events.forEach(event => {
+                const severityClass = event.severity < 30 ? 'text-green-600 bg-green-100' : 
+                                     event.severity < 60 ? 'text-yellow-600 bg-yellow-100' : 
+                                     'text-red-600 bg-red-100';
+                const severityLabel = event.severity < 30 ? 'Ringan' : 
+                                     event.severity < 60 ? 'Sedang' : 
+                                     'Berat';
+                
+                html += `
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 hover:shadow-md transition">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <span class="text-sm text-gray-500">${event.timestamp}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${severityClass}">${severityLabel}</span>
+                                </div>
+                                <p class="text-gray-800 font-medium">${event.reason}</p>
+                                <div class="flex space-x-4 mt-2 text-xs text-gray-600">
+                                    <span>Yaw: ${event.yaw}°</span>
+                                    <span>Pitch: ${event.pitch}°</span>
+                                    <span>Durasi: ${event.duration}s</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-gray-800">${event.severity}</div>
+                                <div class="text-xs text-gray-500">Severity</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            historyList.innerHTML = html;
+            
+        } catch (err) {
+            console.error('Error loading history:', err);
+        }
+    }
+</script>
